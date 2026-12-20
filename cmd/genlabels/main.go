@@ -12,8 +12,10 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math/rand"
 	"os"
+	"slices"
 	"strings"
 
 	"golang.org/x/net/idna"
@@ -119,9 +121,9 @@ func main() {
 				pos(s, "homoglyph_idn")
 			}
 		}
-		for from, to := range asciiSwap {
+		for _, from := range slices.Sorted(maps.Keys(asciiSwap)) { // sorted: map order would make the file nondeterministic
 			if strings.Contains(n, from) {
-				pos(strings.Replace(n, from, to, 1), "homoglyph_ascii")
+				pos(strings.Replace(n, from, asciiSwap[from], 1), "homoglyph_ascii")
 			}
 		}
 		for range 8 {

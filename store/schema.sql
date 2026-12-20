@@ -1,5 +1,5 @@
 -- Idempotent: safe to run on every deploy.
-DO $$ BEGIN CREATE ROLE lookalike_app NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE ROLE lookalike_app NOLOGIN; EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END $$;
 
 CREATE TABLE IF NOT EXISTS tenants (
     id           text PRIMARY KEY,

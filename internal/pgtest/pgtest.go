@@ -29,8 +29,19 @@ func New(t testing.TB) (admin *pgxpool.Pool, s *store.Store) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Test packages run in parallel, and the lookalike_app role is cluster
+	// wide: concurrent ALTER ROLE fails with "tuple concurrently updated".
+	conn, err := root.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Release()
+	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock(4242)"); err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Exec(ctx, "SELECT pg_advisory_unlock(4242)")
 	name := fmt.Sprintf("lookalike_test_%d", rand.Uint32())
-	if _, err := root.Exec(ctx, "CREATE DATABASE "+name); err != nil {
+	if _, err := conn.Exec(ctx, "CREATE DATABASE "+name+" TEMPLATE template0"); err != nil {
 		t.Fatal(err)
 	}
 	u, _ := url.Parse(base)
