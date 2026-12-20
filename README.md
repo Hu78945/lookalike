@@ -20,7 +20,7 @@ All numbers come from tests in this repo. They are printed with `-v` and rerun i
 | Cross-tenant read matrix (3 tenants + anonymous + bogus token, 5 domains) | 25 requests: 5 own reads allowed, 10 foreign reads 404, 10 unauthenticated 401, **0 leaks**; list endpoint returns exactly each tenant's own row count | `api` `TestCrossTenantMatrix` |
 | RLS at the SQL level | no tenant set: 0 rows; cross-tenant `INSERT` rejected by the policy; cross-tenant `DELETE` affects 0 rows | `store` `TestRowLevelSecurity` |
 | Duplicate delivery | 4,754-line batch (500 duplicated in-batch) gives 155 verdicts; **8 concurrent full redeliveries add 0**, still 155 rows | `store` `TestDuplicateDelivery` |
-| Kafka redelivery | 18 records (6 domains × 3); the consumer crashes after storing a batch but before committing; on restart it re-reads all 18 and ends with exactly 4 verdicts | `feed` `TestKafkaRedelivery` |
+| Kafka redelivery | 18 records (6 domains × 3); the consumer crashes after storing a batch but before committing; on restart it re-reads all 18 and ends with exactly 4 verdicts (Kafka service container in CI) | `feed` `TestKafkaRedelivery` |
 | Re-check emits only changes (4,254 domains) | same brand list: **0 changes**; +`dropbox`: 37 `added`, all dropbox; `paypal.xyz` declared official: exactly 1 `removed`; −`dropbox`: 37 `removed`; the other tenant's rows untouched | `store` `TestRecheckEmitsOnlyChanges` |
 
 ### Precision/recall by category
